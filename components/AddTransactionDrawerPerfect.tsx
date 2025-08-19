@@ -359,7 +359,7 @@ const AddTransactionDrawerPerfect: React.FC<AddTransactionDrawerPerfectProps> = 
         return false;
       }
     } else {
-      // For non-debt and non-savings transactions, require category
+      // For expense and income transactions, require category
       if (!selectedCategory) {
         Alert.alert(t('add_transaction.validation.error_title', language), t('add_transaction.validation.category_required', language));
         return false;
@@ -611,12 +611,14 @@ const AddTransactionDrawerPerfect: React.FC<AddTransactionDrawerPerfectProps> = 
           );
         }
       } else if (selectedType === 'income') {
-        // Income transaction - use Account Balance category to increase total balance
-        const accountBalanceCategory = await ensureAccountBalanceCategory();
+        // Income transaction - use selected category
+        if (!selectedCategory) {
+          throw new Error('Category is required for income transactions');
+        }
 
         const transactionData = {
           user_id: user.id,
-          category_id: accountBalanceCategory.id,
+          category_id: selectedCategory.id,
           type: 'income',
           amount: parseFloat(amount),
           currency: 'TND',
@@ -628,7 +630,7 @@ const AddTransactionDrawerPerfect: React.FC<AddTransactionDrawerPerfectProps> = 
           updated_at: new Date().toISOString(),
         };
         
-        console.log('🔄 Inserting income transaction to Account Balance:', transactionData);
+        console.log('🔄 Inserting income transaction with selected category:', transactionData);
         
         const { data: transaction, error } = await supabase
           .from('transactions')
@@ -644,7 +646,7 @@ const AddTransactionDrawerPerfect: React.FC<AddTransactionDrawerPerfectProps> = 
           throw error;
         }
 
-        console.log('✅ Income transaction added to Account Balance:', transaction);
+        console.log('✅ Income transaction added with selected category:', transaction);
       } else {
         // Regular transaction - insert into transactions table
         if (!selectedCategory) {
@@ -831,8 +833,8 @@ const AddTransactionDrawerPerfect: React.FC<AddTransactionDrawerPerfectProps> = 
             </View>
           )}
 
-          {/* Category Selection - Only for expense transactions (not debt or savings) */}
-          {selectedType !== 'debt_given' && selectedType !== 'debt_received' && selectedType !== 'savings' && selectedType !== 'income' && (
+          {/* Category Selection - Only for expense and income transactions (not debt or savings) */}
+          {selectedType !== 'debt_given' && selectedType !== 'debt_received' && selectedType !== 'savings' && (
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { textAlign }]}>{t('add_transaction.category', language)}</Text>
               <TouchableOpacity
@@ -919,8 +921,8 @@ const AddTransactionDrawerPerfect: React.FC<AddTransactionDrawerPerfectProps> = 
         </ScrollView>
       </Animated.View>
 
-      {/* Category Selection Modal - Only for expense transactions */}
-      <Modal visible={showCategoryModal && selectedType !== 'debt_given' && selectedType !== 'debt_received' && selectedType !== 'savings' && selectedType !== 'income'} transparent animationType="fade">
+      {/* Category Selection Modal - Only for expense and income transactions */}
+      <Modal visible={showCategoryModal && selectedType !== 'debt_given' && selectedType !== 'debt_received' && selectedType !== 'savings'} transparent animationType="fade">
         <View style={styles.modalBackdrop}>
           <View style={styles.categoryModal}>
             <View style={styles.categoryModalHeader}>
