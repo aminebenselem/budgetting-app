@@ -57,7 +57,7 @@ export default function DebtsScreen() {
       console.log('✅ Debts loaded successfully:', debtsData.length);
     } catch (error) {
       console.error('❌ Error loading debts:', error);
-      Alert.alert('Error', 'Failed to load debts. Please try again.');
+      Alert.alert(t('debts.error', language), t('debts.error_loading', language));
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ export default function DebtsScreen() {
 
   // Helper functions to work with the new schema
   const getPersonName = (debt: DebtData) => {
-    return debt.debt_type === 'i_owe' ? debt.creditor_name : (debt.debtor_name || 'Unknown');
+    return debt.debt_type === 'i_owe' ? debt.creditor_name : (debt.debtor_name || t('debts.unknown', language));
   };
 
   const getDebtIcon = (debt: DebtData) => {
@@ -78,7 +78,7 @@ export default function DebtsScreen() {
 
   const getDebtCategory = (debt: DebtData) => {
     // You can add category mapping logic here if needed
-    return t('debts.personal', language) || 'Personal';
+    return t('debts.personal', language);
   };
 
   const getFormattedDate = (dateString?: string) => {
@@ -88,31 +88,31 @@ export default function DebtsScreen() {
     const diffTime = now.getTime() - date.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
-    if (diffDays === 0) return t('debts.today', language) || 'Today';
-    if (diffDays === 1) return t('debts.yesterday', language) || 'Yesterday';
-    if (diffDays <= 7) return `${diffDays} ${t('debts.days_ago', language) || 'days ago'}`;
-    if (diffDays <= 30) return `${Math.ceil(diffDays / 7)} ${t('debts.weeks_ago', language) || 'weeks ago'}`;
+    if (diffDays === 0) return t('debts.today', language);
+    if (diffDays === 1) return t('debts.yesterday', language);
+    if (diffDays <= 7) return `${diffDays} ${t('debts.days_ago', language)}`;
+    if (diffDays <= 30) return `${Math.ceil(diffDays / 7)} ${t('debts.weeks_ago', language)}`;
     return date.toLocaleDateString();
   };
 
   const getStatusText = (debt: DebtData) => {
-    if (debt.is_settled) return t('debts.settled', language) || 'Settled';
-    if (debt.status === 'paid') return t('debts.paid', language) || 'Paid';
-    if (debt.status === 'cancelled') return t('debts.cancelled', language) || 'Cancelled';
+    if (debt.is_settled) return t('debts.settled', language);
+    if (debt.status === 'paid') return t('debts.paid', language);
+    if (debt.status === 'cancelled') return t('debts.cancelled', language);
     
     // Check if overdue
     if (debt.due_date) {
       const dueDate = new Date(debt.due_date);
       const now = new Date();
-      if (dueDate < now) return t('debts.overdue', language) || 'Overdue';
+      if (dueDate < now) return t('debts.overdue', language);
     }
     
     // Check if partial payment
     if (debt.remaining_amount < debt.original_amount) {
-      return t('debts.partial', language) || 'Partial';
+      return t('debts.partial', language);
     }
     
-    return t('debts.pending', language) || 'Pending';
+    return t('debts.pending', language);
   };
 
   const getStatusForComparison = (debt: DebtData) => {
@@ -136,9 +136,9 @@ export default function DebtsScreen() {
   };
 
   const filters = [
-    { key: 'all', label: t('debts.all', language) || 'All' },
-    { key: 'i_owe', label: t('debts.i_owe', language) || 'I Owe' },
-    { key: 'they_owe', label: t('debts.they_owe', language) || 'They Owe' },
+    { key: 'all', label: t('debts.all', language) },
+    { key: 'i_owe', label: t('debts.i_owe', language) },
+    { key: 'they_owe', label: t('debts.they_owe', language) },
   ];
 
   const onRefresh = async () => {
@@ -150,24 +150,24 @@ export default function DebtsScreen() {
   // Handler for Add Debt button
   const handleAddDebt = () => {
     Alert.alert(
-      'Add Debt',
-      'What type of debt would you like to add?',
+      t('debts.add_debt_title', language),
+      t('debts.add_debt_question', language),
       [
         { 
-          text: 'I Owe Money', 
+          text: t('debts.i_owe_money', language), 
           onPress: () => {
             setAddDebtType('debt_received');
             setShowAddDebtDrawer(true);
           }
         },
         { 
-          text: 'They Owe Me', 
+          text: t('debts.they_owe_me', language), 
           onPress: () => {
             setAddDebtType('debt_given');
             setShowAddDebtDrawer(true);
           }
         },
-        { text: 'Cancel', style: 'cancel' }
+        { text: t('debts.cancel', language), style: 'cancel' }
       ]
     );
   };
@@ -191,12 +191,12 @@ export default function DebtsScreen() {
 
     const amount = parseFloat(paymentAmount);
     if (isNaN(amount) || amount <= 0) {
-      Alert.alert('Error', 'Please enter a valid payment amount');
+      Alert.alert(t('debts.error', language), t('debts.invalid_amount', language));
       return;
     }
 
     if (amount > selectedDebtForAction.remaining_amount) {
-      Alert.alert('Error', 'Payment amount cannot exceed remaining debt amount');
+      Alert.alert(t('debts.error', language), t('debts.amount_exceeds', language));
       return;
     }
 
@@ -217,16 +217,16 @@ export default function DebtsScreen() {
 
       // Show success message
       Alert.alert(
-        'Payment Successful',
-        `Payment of ${formatCurrency(amount, currency, language)} has been recorded.`,
-        [{ text: 'OK' }]
+        t('debts.payment_successful', language),
+        `${formatCurrency(amount, currency, language)} ${t('debts.payment_recorded', language)}`,
+        [{ text: t('debts.ok', language) }]
       );
 
       // Reload summary
       loadDebts();
     } catch (error) {
       console.error('❌ Error processing payment:', error);
-      Alert.alert('Error', 'Failed to process payment. Please try again.');
+      Alert.alert(t('debts.error', language), t('debts.error_payment', language));
     } finally {
       setProcessing(false);
     }
@@ -252,16 +252,16 @@ export default function DebtsScreen() {
 
       // Show success message
       Alert.alert(
-        'Debt Settled',
-        'The debt has been marked as fully settled.',
-        [{ text: 'OK' }]
+        t('debts.debt_settled', language),
+        t('debts.debt_settled_message', language),
+        [{ text: t('debts.ok', language) }]
       );
 
       // Reload summary
       loadDebts();
     } catch (error) {
       console.error('❌ Error settling debt:', error);
-      Alert.alert('Error', 'Failed to settle debt. Please try again.');
+      Alert.alert(t('debts.error', language), t('debts.error_settle', language));
     } finally {
       setProcessing(false);
     }
@@ -314,7 +314,7 @@ export default function DebtsScreen() {
           {t('navigation.debts', language)}
         </Text>
         <Text style={[styles.headerSubtitle, { textAlign }]}>
-          {debts.length} {t('debts.active_debts', language) || 'Active Debts'}
+          {debts.length} {t('debts.active_debts', language)}
         </Text>
       </View>
 
@@ -324,19 +324,19 @@ export default function DebtsScreen() {
           <Text style={[styles.summaryValue, { color: '#FF6B6B' }]}>
             {formatCurrency(totalIOwe, currency, language)}
           </Text>
-          <Text style={styles.summaryLabel}>{t('debts.i_owe', language) || 'I Owe'}</Text>
+          <Text style={styles.summaryLabel}>{t('debts.i_owe', language)}</Text>
         </View>
         <View style={[styles.summaryCard, styles.theyOweCard]}>
           <Text style={[styles.summaryValue, { color: '#4ECDC4' }]}>
             {formatCurrency(totalTheyOwe, currency, language)}
           </Text>
-          <Text style={styles.summaryLabel}>{t('debts.they_owe', language) || 'They Owe'}</Text>
+          <Text style={styles.summaryLabel}>{t('debts.they_owe', language)}</Text>
         </View>
         <View style={[styles.summaryCard, styles.netCard]}>
           <Text style={[styles.summaryValue, { color: netBalance >= 0 ? '#4ECDC4' : '#FF6B6B' }]}>
             {netBalance >= 0 ? '+' : ''}{formatCurrency(netBalance, currency, language)}
           </Text>
-          <Text style={styles.summaryLabel}>{t('debts.net_balance', language) || 'Net Balance'}</Text>
+          <Text style={styles.summaryLabel}>{t('debts.net_balance', language)}</Text>
         </View>
       </View>
 
@@ -374,7 +374,7 @@ export default function DebtsScreen() {
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyEmoji}>⏳</Text>
             <Text style={styles.emptyTitle}>
-              {t('common.loading', language) || 'Loading debts...'}
+              {t('common.loading', language)}
             </Text>
           </View>
         ) : (
@@ -388,7 +388,7 @@ export default function DebtsScreen() {
                 <View style={styles.quickActionIcon}>
                   <Text style={styles.quickActionEmoji}>➕</Text>
                 </View>
-            <Text style={styles.quickActionText}>{t('debts.add_debt', language) || 'Add Debt'}</Text>
+            <Text style={styles.quickActionText}>{t('debts.add_debt', language)}</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             style={styles.quickActionButton}
@@ -396,7 +396,7 @@ export default function DebtsScreen() {
               // Show list of debts to settle
               const unsettledDebts = debts.filter(debt => !debt.is_settled);
               if (unsettledDebts.length === 0) {
-                Alert.alert('No Debts', 'No debts available to settle.');
+                Alert.alert(t('debts.no_debts_available', language), t('debts.no_debts_to_settle', language));
                 return;
               }
               // For now, just settle the first unsettled debt as example
@@ -406,16 +406,16 @@ export default function DebtsScreen() {
             <View style={styles.quickActionIcon}>
               <Text style={styles.quickActionEmoji}>💸</Text>
             </View>
-            <Text style={styles.quickActionText}>{t('debts.settle_debt', language) || 'Settle Debt'}</Text>
+            <Text style={styles.quickActionText}>{t('debts.settle_debt', language)}</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             style={styles.quickActionButton}
-            onPress={() => Alert.alert('Coming Soon', 'Reminder feature will be available soon!')}
+            onPress={() => Alert.alert(t('debts.coming_soon', language), t('debts.reminder_feature', language))}
           >
             <View style={styles.quickActionIcon}>
               <Text style={styles.quickActionEmoji}>📧</Text>
             </View>
-            <Text style={styles.quickActionText}>{t('debts.send_reminder', language) || 'Send Reminder'}</Text>
+            <Text style={styles.quickActionText}>{t('debts.send_reminder', language)}</Text>
           </TouchableOpacity>
         </View>
 
@@ -441,7 +441,7 @@ export default function DebtsScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.debtDescription}>{debt.description_tn || debt.description_en || 'No description'}</Text>
+                  <Text style={styles.debtDescription}>{debt.description_tn || debt.description_en || t('debts.no_description', language)}</Text>
                   <View style={styles.debtMeta}>
                     <Text style={styles.debtCategory}>{getDebtCategory(debt)}</Text>
                     <Text style={styles.debtDate}>{getFormattedDate(debt.debt_date)}</Text>
@@ -451,7 +451,7 @@ export default function DebtsScreen() {
                       styles.debtDueDate,
                       { color: getStatusForComparison(debt) === 'overdue' ? '#EF4444' : '#6B7280' }
                     ]}>
-                      {t('debts.due', language) || 'Due'}: {new Date(debt.due_date).toLocaleDateString()}
+                      {t('debts.due', language)}: {new Date(debt.due_date).toLocaleDateString()}
                     </Text>
                   )}
                 </View>
@@ -476,7 +476,7 @@ export default function DebtsScreen() {
                   }}
                 >
                   <Text style={styles.actionButtonText}>
-                    {debt.debt_type === 'i_owe' ? t('debts.pay', language) || 'Pay' : t('debts.settle', language) || 'Settle'}
+                    {debt.debt_type === 'i_owe' ? t('debts.pay', language) : t('debts.settle', language)}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -488,10 +488,10 @@ export default function DebtsScreen() {
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyEmoji}>📝</Text>
             <Text style={styles.emptyTitle}>
-              {t('debts.no_debts', language) || 'No debts found'}
+              {t('debts.no_debts', language)}
             </Text>
             <Text style={styles.emptyDescription}>
-              {t('debts.no_debts_desc', language) || 'You have no debts in this category'}
+              {t('debts.no_debts_desc', language)}
             </Text>
           </View>
         )}
@@ -519,23 +519,23 @@ export default function DebtsScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <Text style={[styles.modalTitle, { textAlign }]}>Make Payment</Text>
+            <Text style={[styles.modalTitle, { textAlign }]}>{t('debts.make_payment', language)}</Text>
             
             {selectedDebtForAction && (
               <View style={styles.modalContent}>
                 <Text style={[styles.modalDebtInfo, { textAlign }]}>
-                  To: {getPersonName(selectedDebtForAction)}
+                  {t('debts.to', language)}: {getPersonName(selectedDebtForAction)}
                 </Text>
                 <Text style={[styles.modalAmountInfo, { textAlign }]}>
-                  Remaining: {formatCurrency(selectedDebtForAction.remaining_amount, currency, language)}
+                  {t('debts.remaining', language)}: {formatCurrency(selectedDebtForAction.remaining_amount, currency, language)}
                 </Text>
                 
-                <Text style={[styles.modalInputLabel, { textAlign }]}>Payment Amount</Text>
+                <Text style={[styles.modalInputLabel, { textAlign }]}>{t('debts.payment_amount', language)}</Text>
                 <TextInput
                   style={[styles.modalInput, { textAlign }]}
                   value={paymentAmount}
                   onChangeText={setPaymentAmount}
-                  placeholder="Enter amount"
+                  placeholder={t('debts.enter_amount', language)}
                   keyboardType="numeric"
                   placeholderTextColor="#999"
                 />
@@ -550,7 +550,7 @@ export default function DebtsScreen() {
                     }}
                     disabled={processing}
                   >
-                    <Text style={styles.modalCancelText}>Cancel</Text>
+                    <Text style={styles.modalCancelText}>{t('debts.cancel', language)}</Text>
                   </TouchableOpacity>
                   
                   <TouchableOpacity
@@ -559,7 +559,7 @@ export default function DebtsScreen() {
                     disabled={processing || !paymentAmount}
                   >
                     <Text style={styles.modalPayText}>
-                      {processing ? 'Processing...' : 'Pay'}
+                      {processing ? t('debts.processing', language) : t('debts.pay', language)}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -578,19 +578,19 @@ export default function DebtsScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <Text style={[styles.modalTitle, { textAlign }]}>Settle Debt</Text>
+            <Text style={[styles.modalTitle, { textAlign }]}>{t('debts.settle_debt_title', language)}</Text>
             
             {selectedDebtForAction && (
               <View style={styles.modalContent}>
                 <Text style={[styles.modalDebtInfo, { textAlign }]}>
-                  {selectedDebtForAction.debt_type === 'i_owe' ? 'To: ' : 'From: '}{getPersonName(selectedDebtForAction)}
+                  {selectedDebtForAction.debt_type === 'i_owe' ? `${t('debts.to', language)}: ` : `${t('debts.from', language)}: `}{getPersonName(selectedDebtForAction)}
                 </Text>
                 <Text style={[styles.modalAmountInfo, { textAlign }]}>
-                  Amount: {formatCurrency(selectedDebtForAction.remaining_amount, currency, language)}
+                  {t('debts.amount', language)}: {formatCurrency(selectedDebtForAction.remaining_amount, currency, language)}
                 </Text>
                 
                 <Text style={[styles.modalWarning, { textAlign }]}>
-                  This will mark the debt as fully settled. This action cannot be undone.
+                  {t('debts.settle_warning', language)}
                 </Text>
                 
                 <View style={styles.modalButtons}>
@@ -602,7 +602,7 @@ export default function DebtsScreen() {
                     }}
                     disabled={processing}
                   >
-                    <Text style={styles.modalCancelText}>Cancel</Text>
+                    <Text style={styles.modalCancelText}>{t('debts.cancel', language)}</Text>
                   </TouchableOpacity>
                   
                   <TouchableOpacity
@@ -611,7 +611,7 @@ export default function DebtsScreen() {
                     disabled={processing}
                   >
                     <Text style={styles.modalSettleText}>
-                      {processing ? 'Settling...' : 'Settle'}
+                      {processing ? t('debts.settling', language) : t('debts.settle', language)}
                     </Text>
                   </TouchableOpacity>
                 </View>

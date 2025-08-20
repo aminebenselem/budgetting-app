@@ -282,7 +282,10 @@ export default function CalendarScreen() {
     
     if (!clerkUser?.id) {
       console.error('❌ No user ID available');
-      Alert.alert('Error', 'Please sign in to add reminders.');
+      Alert.alert(
+        t('calendar.messages.error_title', language) || getFallbackTranslation('calendar.messages.error_title', language) || 'Error',
+        t('calendar.messages.sign_in_required', language) || getFallbackTranslation('calendar.messages.sign_in_required', language) || 'Please sign in to add reminders.'
+      );
       return;
     }
 
@@ -303,7 +306,7 @@ export default function CalendarScreen() {
       const newReminderData = {
         user_id: clerkUser.id,
         title: reminderTitle.trim(),
-        description: `Reminder for ${selectedDate.getDate()} ${monthNames[selectedDate.getMonth()]}`,
+        description: `${t('calendar.messages.reminder_for', language) || getFallbackTranslation('calendar.messages.reminder_for', language) || 'Reminder for'} ${selectedDate.getDate()} ${monthNames[selectedDate.getMonth()]}`,
         reminder_date: formatDateString(selectedDate),
         is_completed: false
       };
@@ -318,7 +321,10 @@ export default function CalendarScreen() {
 
       if (error) {
         console.error('❌ Supabase error creating reminder:', error);
-        Alert.alert('Error', `Failed to create reminder: ${error.message}`);
+        Alert.alert(
+          t('calendar.messages.error_title', language) || getFallbackTranslation('calendar.messages.error_title', language) || 'Error',
+          `${t('calendar.messages.create_reminder_failed', language) || getFallbackTranslation('calendar.messages.create_reminder_failed', language) || 'Failed to create reminder'}: ${error.message}`
+        );
         return;
       }
 
@@ -329,10 +335,16 @@ export default function CalendarScreen() {
       // Close modal and clear input
       setShowReminderModal(false);
       setReminderTitle('');
-      Alert.alert('Success', 'Reminder added successfully!');
+      Alert.alert(
+        t('calendar.messages.success_title', language) || getFallbackTranslation('calendar.messages.success_title', language) || 'Success',
+        t('calendar.messages.reminder_added_success', language) || getFallbackTranslation('calendar.messages.reminder_added_success', language) || 'Reminder added successfully!'
+      );
     } catch (error) {
       console.error('❌ Error creating reminder:', error);
-      Alert.alert('Error', `Failed to create reminder: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      Alert.alert(
+        t('calendar.messages.error_title', language) || getFallbackTranslation('calendar.messages.error_title', language) || 'Error',
+        `${t('calendar.messages.create_reminder_failed', language) || getFallbackTranslation('calendar.messages.create_reminder_failed', language) || 'Failed to create reminder'}: ${error instanceof Error ? error.message : t('calendar.messages.unknown_error', language) || getFallbackTranslation('calendar.messages.unknown_error', language) || 'Unknown error'}`
+      );
     }
   };
 
@@ -359,7 +371,10 @@ export default function CalendarScreen() {
 
               if (error) {
                 console.error('❌ Error deleting reminder:', error);
-                Alert.alert('Error', 'Failed to delete reminder. Please try again.');
+                Alert.alert(
+                  t('calendar.messages.error_title', language) || getFallbackTranslation('calendar.messages.error_title', language) || 'Error',
+                  t('calendar.messages.delete_reminder_failed', language) || getFallbackTranslation('calendar.messages.delete_reminder_failed', language) || 'Failed to delete reminder. Please try again.'
+                );
                 return;
               }
 
@@ -368,7 +383,10 @@ export default function CalendarScreen() {
               setReminders(reminders.filter(r => r.id !== reminderId));
             } catch (error) {
               console.error('❌ Error deleting reminder:', error);
-              Alert.alert('Error', 'Failed to delete reminder. Please try again.');
+              Alert.alert(
+                t('calendar.messages.error_title', language) || getFallbackTranslation('calendar.messages.error_title', language) || 'Error',
+                t('calendar.messages.delete_reminder_failed', language) || getFallbackTranslation('calendar.messages.delete_reminder_failed', language) || 'Failed to delete reminder. Please try again.'
+              );
             }
           }
         }
@@ -664,7 +682,7 @@ export default function CalendarScreen() {
             
             <TextInput
               style={styles.modalInput}
-              placeholder="Enter reminder title..."
+              placeholder={t('calendar.messages.enter_reminder_title', language) || getFallbackTranslation('calendar.messages.enter_reminder_title', language) || 'Enter reminder title...'}
               value={reminderTitle}
               onChangeText={setReminderTitle}
               autoFocus={true}
@@ -673,10 +691,14 @@ export default function CalendarScreen() {
             
             <View style={styles.modalButtons}>
               <TouchableOpacity style={styles.modalCancelButton} onPress={handleCancelAddReminder}>
-                <Text style={styles.modalCancelText}>Cancel</Text>
+                <Text style={styles.modalCancelText}>
+                  {t('calendar.messages.cancel', language) || getFallbackTranslation('calendar.messages.cancel', language)}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.modalConfirmButton} onPress={handleConfirmAddReminder}>
-                <Text style={styles.modalConfirmText}>Add</Text>
+                <Text style={styles.modalConfirmText}>
+                  {t('calendar.buttons.add_reminder', language) || getFallbackTranslation('calendar.buttons.add_reminder', language)}
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

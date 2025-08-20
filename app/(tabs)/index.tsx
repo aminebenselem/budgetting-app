@@ -86,9 +86,9 @@ export default function DashboardScreen() {
       });
       
       Alert.alert(
-        'Error',
-        'Failed to load dashboard data. Showing default view.',
-        [{ text: 'OK' }]
+        t('dashboard.error', language),
+        t('dashboard.error_loading_data', language),
+        [{ text: t('dashboard.ok', language) }]
       );
     } finally {
       console.log('🏁 Setting loading to false');
@@ -106,7 +106,7 @@ export default function DashboardScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-          <Text style={styles.userName}>Loading...</Text>
+          <Text style={styles.userName}>{t('dashboard.loading', language)}</Text>
         </View>
       </SafeAreaView>
     );
@@ -634,7 +634,7 @@ export default function DashboardScreen() {
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={[styles.greeting, { textAlign }]}>{getGreeting()}</Text>
-            <Text style={[styles.userName, { textAlign }]}>{clerkUser?.fullName || t('dashboard.user_name', language) || 'Ahmed'}</Text>
+            <Text style={[styles.userName, { textAlign }]}>{clerkUser?.fullName || t('dashboard.user_name', language)}</Text>
           </View>
           <TouchableOpacity style={styles.notificationButton}>
             <Text style={styles.notificationIcon}>🔔</Text>
@@ -674,7 +674,9 @@ export default function DashboardScreen() {
         {/* Charts Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('dashboard.analytics', language) || 'Analytics'}</Text>
+            <Text style={[styles.sectionTitle, { textAlign }]}>
+              {t('dashboard.analytics', language)}
+            </Text>
             <TouchableOpacity style={styles.periodButton}>
               <Text style={styles.periodButtonText}>{t('dashboard.monthly', language)}</Text>
               <Text style={styles.chevronDown}>▼</Text>
@@ -739,17 +741,17 @@ export default function DashboardScreen() {
             <View style={styles.emptyStateContainer}>
               <Text style={styles.emptyStateIcon}>🎯</Text>
               <Text style={styles.emptyStateTitle}>
-                {t('dashboard.no_goals_title', language) || 'No Goals Yet'}
+                {t('dashboard.no_goals_title', language)}
               </Text>
               <Text style={styles.emptyStateSubtitle}>
-                {t('dashboard.no_goals_subtitle', language) || 'Set your first savings goal to start tracking your progress'}
+                {t('dashboard.no_goals_subtitle', language)}
               </Text>
               <TouchableOpacity 
                 style={styles.emptyStateButton}
                 onPress={() => router.push('/goals')}
               >
                 <Text style={styles.emptyStateButtonText}>
-                  {t('dashboard.add_goal', language) || 'Add Goal'}
+                  {t('dashboard.add_goal', language)}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -807,17 +809,17 @@ export default function DashboardScreen() {
             <View style={styles.emptyStateContainer}>
               <Text style={styles.emptyStateIcon}>💸</Text>
               <Text style={styles.emptyStateTitle}>
-                {t('dashboard.no_transactions_title', language) || 'No Transactions Yet'}
+                {t('dashboard.no_transactions_title', language)}
               </Text>
               <Text style={styles.emptyStateSubtitle}>
-                {t('dashboard.no_transactions_subtitle', language) || 'Start tracking your income and expenses'}
+                {t('dashboard.no_transactions_subtitle', language)}
               </Text>
               <TouchableOpacity 
                 style={styles.emptyStateButton}
                 onPress={() => router.push('/add-transaction')}
               >
                 <Text style={styles.emptyStateButtonText}>
-                  {t('dashboard.add_transaction', language) || 'Add Transaction'}
+                  {t('dashboard.add_transaction', language)}
                 </Text>
               </TouchableOpacity>
             </View>

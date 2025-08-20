@@ -67,7 +67,16 @@
     "user_name": "Ahmed",
     "no_data": "No data available",
     "currency": "USD",
-    "analytics": "Analytics"
+    "analytics": "Analytics",
+    "loading": "Loading...",
+    "error": "Error",
+    "error_loading_data": "Failed to load dashboard data. Showing default view.",
+    "no_goals_title": "No Goals Yet",
+    "no_goals_subtitle": "Set your first savings goal to start tracking your progress",
+    "add_goal": "Add Goal",
+    "no_transactions_title": "No Transactions Yet",
+    "no_transactions_subtitle": "Start tracking your income and expenses",
+    "ok": "OK"
   },
   "goals": {
     "active_goals": "Active Goals",
@@ -119,7 +128,9 @@
       "deadline_placeholder": "Select target date",
       "description": "Tell us more about your goal",
       "description_placeholder": "Optional: Add notes or motivation",
-      "save_button": "Create My Goal"
+      "save_button": "Create My Goal",
+      "motivation_title": "Stay motivated! 💪",
+      "motivation_text": "Small steps lead to big achievements. Every contribution brings you closer to your dream!"
     },
     "validation": {
       "error_title": "Validation Error",
@@ -683,7 +694,16 @@
     "budget_progress": "Budget Progress",
     "no_data_available": "No data available",
     "spending_overview": "Spending Overview",
-    "monthly_income": "Monthly Income"
+    "monthly_income": "Monthly Income",
+    "loading": "Loading...",
+    "total_budget": "Total Budget",
+    "allocated_of": "allocated of",
+    "spent": "Spent",
+    "budgets": "Budgets",
+    "add_first_budget": "Create your first budget to start tracking your expenses",
+    "category": "Category",
+    "amount": "Amount",
+    "enter_amount": "Enter amount"
   },
   "savings": {
     "savings_goal": "Savings Goal",
@@ -752,7 +772,8 @@
     "your_goals": "Your Goals",
     "no_goals": "No savings goals yet",
     "create_first_goal": "Create your first savings goal using the + button above",
-    "no_date": "No target date"
+    "no_date": "No target date",
+    "active_goals": "Active Goals"
   },
   "debts": {
     "creditor": "Creditor",
@@ -788,7 +809,48 @@
     "gas_money": "Gas money for trip",
     "transport": "Transport",
     "entertainment": "Entertainment",
-    "personal": "Personal"
+    "personal": "Personal",
+    "unknown": "Unknown",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "days_ago": "days ago",
+    "weeks_ago": "weeks ago",
+    "settled": "Settled",
+    "paid": "Paid",
+    "cancelled": "Cancelled",
+    "settle": "Settle",
+    "error": "Error",
+    "error_loading": "Failed to load debts. Please try again.",
+    "add_debt_title": "Add Debt",
+    "add_debt_question": "What type of debt would you like to add?",
+    "i_owe_money": "I Owe Money",
+    "they_owe_me": "They Owe Me",
+    "cancel": "Cancel",
+    "no_debts_available": "No Debts",
+    "no_debts_to_settle": "No debts available to settle.",
+    "coming_soon": "Coming Soon",
+    "reminder_feature": "Reminder feature will be available soon!",
+    "no_description": "No description",
+    "make_payment": "Make Payment",
+    "to": "To",
+    "from": "From",
+    "remaining": "Remaining",
+    "payment_amount": "Payment Amount",
+    "enter_amount": "Enter amount",
+    "processing": "Processing...",
+    "settle_debt_title": "Settle Debt",
+    "amount": "Amount",
+    "settle_warning": "This will mark the debt as fully settled. This action cannot be undone.",
+    "settling": "Settling...",
+    "payment_successful": "Payment Successful",
+    "payment_recorded": "has been recorded.",
+    "ok": "OK",
+    "debt_settled": "Debt Settled",
+    "debt_settled_message": "The debt has been marked as fully settled.",
+    "error_payment": "Failed to process payment. Please try again.",
+    "error_settle": "Failed to settle debt. Please try again.",
+    "invalid_amount": "Please enter a valid payment amount",
+    "amount_exceeds": "Payment amount cannot exceed remaining debt amount"
   },
   "time_periods": {
     "daily": "Daily",
@@ -976,7 +1038,21 @@
       "remove_reminder_title": "Remove Reminder",
       "remove_reminder_message": "Are you sure you want to remove this reminder?",
       "cancel": "Cancel",
-      "remove": "Remove"
+      "remove": "Remove",
+      "no_events": "No transactions or reminders for this date",
+      "error_title": "Error",
+      "success_title": "Success",
+      "sign_in_required": "Please sign in to add reminders.",
+      "create_reminder_failed": "Failed to create reminder",
+      "reminder_added_success": "Reminder added successfully!",
+      "delete_reminder_failed": "Failed to delete reminder. Please try again.",
+      "unknown_error": "Unknown error",
+      "reminder_for": "Reminder for",
+      "enter_reminder_title": "Enter reminder title..."
+    },
+    "labels": {
+      "transactions": "Transactions",
+      "reminders": "Reminders"
     }
   },
   "plus_button": {
