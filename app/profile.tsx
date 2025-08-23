@@ -7,16 +7,16 @@ import Constants from 'expo-constants';
 import { router, Stack } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
-  Alert,
-  Dimensions,
-  Image,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View
+    Alert,
+    Dimensions,
+    Image,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Switch,
+    Text,
+    TouchableOpacity,
+    View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -111,6 +111,15 @@ export default function ProfileScreen() {
     try {
       setFinancialData(prev => ({ ...prev, loading: true }));
 
+      // Get user's cultural preferences for monthly income
+      const { data: userData } = await supabase
+        .from('users')
+        .select('cultural_preferences')
+        .eq('id', user.id)
+        .single();
+
+      const monthlyIncome = userData?.cultural_preferences?.monthly_income || 0;
+
       // Get user's onboarding data for initial balance
       const { data: onboardingData } = await supabase
         .from('onboarding_steps')
@@ -147,7 +156,8 @@ export default function ProfileScreen() {
       }
 
       // Calculate financial metrics
-      let totalBalance = initialBalance; // Start with initial balance
+      // Start with monthly income as the base amount
+      let totalBalance = monthlyIncome + initialBalance;
       let monthlyExpenses = 0;
       let totalSavingsGoal = 0;
       

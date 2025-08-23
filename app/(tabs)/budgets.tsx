@@ -254,7 +254,7 @@ export default function BudgetsScreen() {
 
       setCategories(transformedCategories);
       setBudgets(transformedBudgets);
-      setMonthlyIncome(userData?.cultural_preferences.monthly_income || 0);
+      setMonthlyIncome(userData?.cultural_preferences?.monthly_income || 0);
       
       // Calculate totals from budgets data
       const totalAllocatedAmount = transformedBudgets.reduce((sum: number, budget: Budget) => sum + budget.allocated, 0);

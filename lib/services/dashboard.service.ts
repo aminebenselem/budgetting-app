@@ -7,6 +7,8 @@ export interface DashboardData {
     totalBalance: number;
     income: number;
     expenses: number;
+    monthlyIncome: number;
+    initialBalance: number;
   };
   recentTransactions: any[];
   goals: any[];
@@ -32,7 +34,7 @@ export class DashboardService {
       // Fetch user basic info
       const { data: user, error: userError } = await supabase
         .from('users')
-        .select('*')
+        .select('cultural_preferences')
         .eq('id', userId)
         .single();
 
@@ -41,11 +43,27 @@ export class DashboardService {
         throw userError;
       }
 
+      // Fetch initial balance from onboarding
+      const { data: onboardingData } = await supabase
+        .from('onboarding_steps')
+        .select('data')
+        .eq('user_id', userId)
+        .eq('step_name', 'balance')
+        .single();
+
+      let initialBalance = 0;
+      if (onboardingData?.data?.amount) {
+        initialBalance = parseFloat(onboardingData.data.amount);
+      }
+
       // If user doesn't exist, create a default user object
       const userInfo = user || {
         id: userId,
         current_balance: 0,
-        total_balance: 0
+        total_balance: 0,
+        cultural_preferences: {
+          monthly_income: 0
+        }
       };
 
       console.log('✅ User info fetched:', userInfo);
@@ -93,7 +111,12 @@ export class DashboardService {
         .filter(t => t.type === 'expense')
         .reduce((sum, t) => sum + t.amount, 0);
 
-      const totalBalance = userInfo?.current_balance || userInfo?.total_balance || (totalIncome - totalExpenses);
+      // Get monthly income from user's cultural preferences
+      const monthlyIncome = userInfo?.cultural_preferences?.monthly_income || 0;
+      
+      // Calculate total balance: initial balance + monthly income + net transactions balance
+      const transactionBalance = totalIncome - totalExpenses;
+      const totalBalance = initialBalance + monthlyIncome + transactionBalance;
 
       // Get recent transactions (last 5)
       const recentTransactions = (transactions || [])
@@ -126,6 +149,8 @@ export class DashboardService {
           totalBalance,
           income: totalIncome,
           expenses: totalExpenses,
+          monthlyIncome,
+          initialBalance,
         },
         recentTransactions,
         goals: formattedGoals,

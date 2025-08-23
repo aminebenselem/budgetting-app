@@ -74,7 +74,7 @@ export default function DashboardScreen() {
       
       // Set fallback data to prevent stuck loading
       setDashboardData({
-        user: { totalBalance: 0, income: 0, expenses: 0 },
+        user: { totalBalance: 0, income: 0, expenses: 0, monthlyIncome: 0, initialBalance: 0 },
         recentTransactions: [],
         goals: [],
         chartData: {
@@ -650,6 +650,11 @@ export default function DashboardScreen() {
           <Text style={[styles.balanceAmount, { textAlign }]}>
             {formatCurrency(user.totalBalance, currency, language)}
           </Text>
+          {(user.monthlyIncome || user.initialBalance || 0) > 0 && (
+            <Text style={[styles.balanceBreakdown, { textAlign }]}>
+              {t('dashboard.balance_breakdown', language)}: {formatCurrency(user.initialBalance || 0, currency, language)} + {formatCurrency(user.monthlyIncome || 0, currency, language)} + {formatCurrency((user.income || 0) - (user.expenses || 0), currency, language)}
+            </Text>
+          )}
         </View>
 
         {/* Income & Expense Cards */}
@@ -941,6 +946,11 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: 'bold',
     color: '#1F2937',
+  },
+  balanceBreakdown: {
+    fontSize: 12,
+    color: '#9CA3AF',
+    marginTop: 4,
   },
   cardRow: {
     flexDirection: 'row',

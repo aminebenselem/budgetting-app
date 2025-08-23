@@ -23,6 +23,7 @@ interface FinancialState {
   totalBalance: number;
   monthlyIncome: number;
   monthlyExpenses: number;
+  userMonthlyIncome: number; // Monthly income from user preferences
   isLoading: boolean;
   
   // Actions
@@ -47,6 +48,7 @@ interface FinancialState {
   deleteDebt: (id: string) => void;
   
   setCategories: (categories: Category[]) => void;
+  setUserMonthlyIncome: (income: number) => void;
   setLoading: (loading: boolean) => void;
   
   // Computed values
@@ -100,6 +102,7 @@ export const useFinancialStore = create<FinancialState>()(
     totalBalance: 0,
     monthlyIncome: 0,
     monthlyExpenses: 0,
+    userMonthlyIncome: 0,
     isLoading: false,
     
     setTransactions: (transactions) => set((state) => {
@@ -186,6 +189,11 @@ export const useFinancialStore = create<FinancialState>()(
       state.categories = categories;
     }),
     
+    setUserMonthlyIncome: (income) => set((state) => {
+      state.userMonthlyIncome = income;
+      state.calculateTotals(); // Recalculate totals when monthly income changes
+    }),
+    
     setLoading: (loading) => set((state) => {
       state.isLoading = loading;
     }),
@@ -208,7 +216,7 @@ export const useFinancialStore = create<FinancialState>()(
         .filter(t => t.type === 'expense')
         .reduce((sum, t) => sum + t.amount, 0);
       
-      state.totalBalance = state.transactions
+      state.totalBalance = state.userMonthlyIncome + state.transactions
         .reduce((sum, t) => {
           return t.type === 'income' ? sum + t.amount : sum - t.amount;
         }, 0);
